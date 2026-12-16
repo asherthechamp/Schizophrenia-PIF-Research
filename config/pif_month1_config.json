@@ -1,0 +1,55 @@
+{
+  "project": "Precision Instability Framework",
+  "study": "Month 1 - Resting-State fMRI",
+  "dataset": {
+    "name": "UCLA Consortium for Neuropsychiatric Phenotyping LA5c",
+    "identifier": "ds000030",
+    "version": "1.0.0",
+    "doi": "10.18112/openneuro.ds000030.v1.0.0",
+    "local_path": "/data/data/com.termux/files/home/OpenNeuro/ds000030"
+  },
+  "primary_cohort": {
+    "total_participants": 172,
+    "CONTROL": 122,
+    "SCHZ": 50,
+    "manifest": "docs/pif_month1_cohort.tsv"
+  },
+  "pilot": {
+    "total_participants": 10,
+    "CONTROL": [
+      "sub-10159",
+      "sub-10171",
+      "sub-10189",
+      "sub-10206",
+      "sub-10217"
+    ],
+    "SCHZ": [
+      "sub-50004",
+      "sub-50005",
+      "sub-50006",
+      "sub-50007",
+      "sub-50008"
+    ]
+  },
+  "resting_state_acquisition": {
+    "volumes": 152,
+    "repetition_time_seconds": 2.0,
+    "duration_seconds": 304,
+    "voxel_size_mm": [3, 3, 4]
+  },
+  "analysis_status": {
+    "dataset_inventory": "completed",
+    "pilot_header_qc": "completed",
+    "pilot_intensity_qc": "exploratory",
+    "validated_preprocessing": "not_started",
+    "connectivity_analysis": "not_started",
+    "statistical_analysis": "not_started"
+  },
+  "scientific_caution": [
+    "Pilot analyses are exploratory.",
+    "Whole-image intensity statistics are not brain-specific measurements.",
+    "Intensity fluctuations do not establish head motion or physiological artifacts.",
+    "Dynamic connectivity variability is not a direct measurement of precision instability.",
+    "No participant will be excluded solely on the basis of exploratory intensity plots."
+  ]
+}
