@@ -30,3 +30,10 @@ Chronological record of research procedures and decisions.
 - **Details:** Retrieved fMRIPrep resting-state confounds for all 10 pilot participants from ds000030_R1.0.5. Validated 152 rows per participant, six finite motion parameters, and 151 valid FD values per participant. Generated participant-level motion summaries, 1520 volume-level records, and a ten-panel FD time-series figure. Group differences are descriptive only; no participants or volumes were excluded. Derivative provenance and motion-related confounding must be addressed before connectivity analysis.
 - **Python:** 3.13.13
 
+## Visual inspection of pilot FD time series
+
+- **Date (UTC):** 2026-12-16T13:59:53+00:00
+- **Status:** completed
+- **Details:** Visually inspected the ten-participant FD time-series plot. sub-50004 showed clusters of consecutive elevated FD values; sub-50006 showed a mixture of isolated spikes and clusters; sub-10171 showed sustained elevated FD across much of the scan. The other seven participants showed different patterns, not yet formally classified. These are qualitative observations only; no exclusions or censoring decisions were made.
+- **Python:** 3.13.13
+

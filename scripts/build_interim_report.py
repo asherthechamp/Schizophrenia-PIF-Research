@@ -19,6 +19,8 @@ ROOT = Path(__file__).resolve().parent.parent
 CONFIG = ROOT / "config/pif_month1_config.json"
 SUMMARY = ROOT / "results/qc/pilot_intensity_summary.tsv"
 MISSING = ROOT / "results/qc/pilot_intensity_missing.tsv"
+MOTION_SUMMARY = ROOT / "results/qc/pilot_motion_summary.tsv"
+MOTION_FIGURE = ROOT / "figures/pilot_fd_timeseries.png"
 FIGURES = ROOT / "figures"
 OUTPUT_DIR = ROOT / "reports/interim"
 OUTPUT = OUTPUT_DIR / "PIF_Month1_Interim_Exploratory_Report.pdf"
@@ -34,7 +36,11 @@ with CONFIG.open(encoding="utf-8") as f:
 
 summary = read_tsv(SUMMARY)
 missing = read_tsv(MISSING)
+motion_summary = read_tsv(MOTION_SUMMARY)
 figure_paths = sorted(FIGURES.glob("*_pilot_intensity_qc.png"))
+
+assert len(motion_summary) == 10, "Expected 10 motion summaries."
+assert MOTION_FIGURE.exists(), "Missing pilot FD time-series figure."
 
 assert len(summary) == 10, "Expected 10 pilot participants."
 assert len(figure_paths) == 10, "Expected 10 participant figures."
@@ -386,11 +392,109 @@ for index, image_path in enumerate(figure_paths):
         story.append(PageBreak())
 
 # --------------------------------------------------
+# Pilot motion QC
+# --------------------------------------------------
+
+story.append(PageBreak())
+story.append(Paragraph("6. Pilot motion quality control", styles["Section"]))
+story.append(Paragraph(
+    "Motion estimates were obtained from existing fMRIPrep confounds "
+    "files for all ten pilot participants. Each file contained 152 "
+    "volumes, six finite rigid-body motion parameters, and 151 valid "
+    "framewise displacement (FD) values. The first FD value was missing "
+    "because no preceding volume was available for comparison.",
+    styles["BodyText"]
+))
+story.append(Spacer(1, 6))
+story.append(Paragraph(
+    "The confounds files were retrieved from the public "
+    "ds000030_R1.0.5 derivatives directory. The raw-data configuration "
+    "currently identifies version 1.0.0. Derivative provenance and "
+    "compatibility with the raw data must therefore be verified before "
+    "these derivatives are used in the primary analysis.",
+    styles["BodyText"]
+))
+story.append(Spacer(1, 8))
+
+motion_headers = [
+    "Participant", "Group", "Mean FD", "Median FD",
+    "P95 FD", "Maximum FD"
+]
+motion_table_data = [motion_headers]
+
+for row in motion_summary:
+    motion_table_data.append([
+        row["subject"],
+        row["group"],
+        f'{float(row["mean_fd_mm"]):.3f}',
+        f'{float(row["median_fd_mm"]):.3f}',
+        f'{float(row["p95_fd_mm"]):.3f}',
+        f'{float(row["maximum_fd_mm"]):.3f}',
+    ])
+
+motion_table = Table(
+    motion_table_data,
+    repeatRows=1,
+    colWidths=[
+        1.05 * inch, 0.75 * inch, 0.85 * inch,
+        0.85 * inch, 0.85 * inch, 0.95 * inch
+    ]
+)
+motion_table.setStyle(TableStyle([
+    ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#DCE6F1")),
+    ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+    ("FONTSIZE", (0, 0), (-1, -1), 8),
+    ("GRID", (0, 0), (-1, -1), 0.35, colors.grey),
+    ("ALIGN", (2, 1), (-1, -1), "RIGHT"),
+    ("PADDING", (0, 0), (-1, -1), 4),
+    ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+]))
+story.append(motion_table)
+story.append(Spacer(1, 6))
+story.append(Paragraph(
+    "FD is expressed in millimeters. The table reports descriptive "
+    "participant-level summaries; it does not establish a group effect "
+    "or determine participant eligibility.",
+    styles["SmallText"]
+))
+story.append(Spacer(1, 10))
+
+story.append(Paragraph(
+    "Visual inspection of the FD time series identified clusters of "
+    "consecutive elevated values for sub-50004, a mixture of isolated "
+    "spikes and clusters for sub-50006, and sustained elevation across "
+    "much of the scan for sub-10171. The other seven participants showed "
+    "different patterns that have not yet been formally classified.",
+    styles["BodyText"]
+))
+story.append(Spacer(1, 8))
+story.append(Image(
+    str(MOTION_FIGURE),
+    width=6.7 * inch,
+    height=4.4 * inch,
+    kind="proportional"
+))
+story.append(Paragraph(
+    "Figure: Framewise displacement across the 152 resting-state "
+    "volumes for the ten pilot participants.",
+    styles["FigureCaption"]
+))
+story.append(Spacer(1, 8))
+story.append(Paragraph(
+    "No participants or volumes were excluded on the basis of these "
+    "results. Motion correction has not been independently performed "
+    "or validated in the present pipeline. Motion-aware nuisance "
+    "regression, prespecified censoring sensitivity analyses, and "
+    "assessment of retained data are still required.",
+    styles["BodyText"]
+))
+
+# --------------------------------------------------
 # Interpretation and limitations
 # --------------------------------------------------
 
 story.append(PageBreak())
-story.append(Paragraph("6. Interpretation and limitations", styles["Section"]))
+story.append(Paragraph("7. Interpretation and limitations", styles["Section"]))
 story.append(Paragraph(
     "The present analysis establishes that the ten pilot images could "
     "be loaded and summarized by the intensity QC script. It provides "
@@ -410,11 +514,11 @@ story.append(Paragraph(
     styles["BodyText"]
 ))
 
-story.append(Paragraph("7. Known limitations", styles["Section"]))
+story.append(Paragraph("8. Known limitations", styles["Section"]))
 limitations = [
     "Whole-image statistics are not restricted to brain tissue.",
     "No validated brain mask has yet been established for this pipeline.",
-    "No motion correction or quantitative framewise displacement analysis has been completed.",
+    "Motion estimates were obtained from existing derivatives, but independent motion correction and validation have not been completed.",
     "Physiological noise has not been modeled or removed.",
     "No validated spatial normalization or atlas-based extraction has been completed.",
     "The pilot contains only ten participants and is not powered for definitive group inference.",
@@ -425,7 +529,7 @@ for item in limitations:
     story.append(Paragraph("- " + item, styles["BodyText"]))
     story.append(Spacer(1, 3))
 
-story.append(Paragraph("8. Earlier exploratory registration and masks", styles["Section"]))
+story.append(Paragraph("9. Earlier exploratory registration and masks", styles["Section"]))
 story.append(Paragraph(
     "Earlier work explored candidate T1 and BOLD masks and a rigid "
     "T1-to-BOLD registration for one participant. Those masks included "
@@ -440,11 +544,12 @@ story.append(Paragraph(
 # Next steps and reproducibility
 # --------------------------------------------------
 
-story.append(Paragraph("9. Next analysis stages", styles["Section"]))
+story.append(Paragraph("10. Next analysis stages", styles["Section"]))
 next_steps = [
+    "Verify the provenance and compatibility of the fMRIPrep derivatives.",
     "Select and document a defensible preprocessing strategy.",
     "Establish and validate brain extraction and spatial alignment.",
-    "Estimate and inspect head motion and other relevant confounds.",
+    "Define motion-aware nuisance regression and censoring sensitivity analyses.",
     "Apply documented preprocessing and confound handling.",
     "Extract regional time series using a prespecified atlas.",
     "Calculate static functional connectivity.",
@@ -456,7 +561,7 @@ for item in next_steps:
     story.append(Paragraph("- " + item, styles["BodyText"]))
     story.append(Spacer(1, 3))
 
-story.append(Paragraph("10. Reproducibility record", styles["Section"]))
+story.append(Paragraph("11. Reproducibility record", styles["Section"]))
 story.append(Paragraph(
     f"Report generated: {datetime.now().isoformat(timespec='seconds')}",
     styles["SmallText"]
@@ -470,7 +575,10 @@ story.append(Paragraph(
     "results/qc/pilot_intensity_summary.tsv; "
     "results/qc/pilot_intensity_timeseries.tsv; "
     "results/qc/pilot_intensity_missing.tsv; "
-    "and the ten participant figures in figures/.",
+    "results/qc/pilot_motion_summary.tsv; "
+    "results/qc/pilot_motion_timeseries.tsv; "
+    "figures/pilot_fd_timeseries.png; "
+    "and the ten participant intensity figures in figures/.",
     styles["SmallText"]
 ))
 story.append(Spacer(1, 8))
